@@ -1,0 +1,28 @@
+# Report by Gershon.AI (report.gershoncrm.com) — status
+Last updated: 2026-12-01 · v2.0.0 · deploy: merge to `main` → Cloudflare Pages project `gershoncrm-report` (Git-connected, no build step)
+Designs: claude.ai/artifact/9MvGDRAUyRsedHcch5KtiL
+
+## What it is
+Monthly report hub: per client (client number from client.gershon.ai) the reports expected from each platform
+(Social, Radar, Linalysis, NexaShare, Pulse, Talking Points, Manual), green check when in / red cross when missing.
+Recipients = the client's team in Talking Points (+ client.gershon.ai report emails). AI key in Settings.
+The older One-Pager Generator lives at /generator.html; campaign reports at POST /api/campaign-report (unchanged).
+
+## Wiring
+- D1 `report-db` (a64a13bc-…): users, sessions, password_tokens, login_failures, settings, client_platforms, reports. Schema: schema.sql (re-runnable).
+- Read-only bindings (wrangler.toml): TP_DB = talkingpoints-db, CRM_KV = client.gershon.ai KV.
+- Secrets (Cloudflare dashboard): REPORT_CRON_SECRET (also derives the AES key for the AI API key), RESEND_API_KEY (password links), STREAK_API_KEY.
+- Sign-in: email + password (PBKDF2), HttpOnly session cookie; every page/API behind `functions/_middleware.js`
+  except /login, /set-password, /assets, /api/auth/*, /api/health, /api/campaign-report.
+- First password: "Forgot password" on /login emails a one-time link (1 h). Admin seeds: olivier@gershonconsulting.com, oattia@gmail.com.
+
+## ✅ Done
+- ✅ v2.0.0 (2026-12-01): sign-in + password links, dashboard (month picker, KPIs, per-platform ✅/❌, mark received with link),
+  client page (reports, recipients), settings (AI provider/model/key encrypted, test key, prompt, send mode,
+  reports per client, people). Tests: `node --test tests/*.mjs` (13 pass). Local `wrangler pages dev` checks + Playwright desktop/phone.
+
+## ❌ Open (next steps)
+- ❌ Platform monthly-report endpoints (Social, Radar, Linalysis, NexaShare, Pulse, Talking Points) so reports arrive by themselves on the 1st; today they are added by link.
+- ❌ AI summary per client + the one email to recipients (after Olivier's OK; sender + subject standard) + Gershon copy.
+- ❌ Executive one-pager per client/month; End-of-campaign master document (designs on the canvas).
+- ❌ Client list is a copy of client.gershon.ai CLIENT_REGISTRY (functions/_lib/clients.js); update it when a client is added there.

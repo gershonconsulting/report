@@ -1,0 +1,26 @@
+name = "gershoncrm-report"
+pages_build_output_dir = "."
+compatibility_date = "2026-01-01"
+
+# Report by Gershon.AI's own database: users, sessions, settings (AI key encrypted), reports received.
+[[d1_databases]]
+binding = "DB"
+database_name = "report-db"
+database_id = "a64a13bc-55ee-4ddc-b28d-0023353f1b2f"
+
+# Read-only links to other Gershon platforms (same Cloudflare account). Never written to from here.
+# Talking Points: each client's team = who receives the monthly email.
+[[d1_databases]]
+binding = "TP_DB"
+database_name = "talkingpoints-db"
+database_id = "a1ac634b-d6f9-469d-b3d5-bc75c882abd4"
+
+# client.gershon.ai: company records + v3:settings (client report emails by client number).
+[[kv_namespaces]]
+binding = "CRM_KV"
+id = "99d8d5c662ca467cb60ab93e8e2b02f3"
+
+[vars]
+APP_URL = "https://report.gershoncrm.com"
+# Secrets (Cloudflare → gershoncrm-report → Settings → Variables and Secrets), never in this file:
+# REPORT_CRON_SECRET (also derives the key that encrypts the AI API key), STREAK_API_KEY, RESEND_API_KEY.
