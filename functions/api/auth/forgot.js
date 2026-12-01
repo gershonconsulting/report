@@ -15,7 +15,8 @@ export async function onRequestPost({ request, env }) {
     .bind(u.id, new Date(Date.now() + 50 * 60e3).toISOString()).first();
   if ((recent?.n || 0) >= 3) return done; // at most 3 links in 10 minutes
   if (!env.RESEND_API_KEY) { console.error('[report] RESEND_API_KEY missing: cannot send password link'); return json({ error: 'Email sending is not set up on the server yet.' }, 503); }
-  const link = await createPasswordLink(env, u.id, env.APP_URL || new URL(request.url).origin);
+  // Link back to the site the person is on (production or the branch preview); Cloudflare only routes our own hostnames here.
+  const link = await createPasswordLink(env, u.id, new URL(request.url).origin);
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#1d1d1f;line-height:1.5">
 <p>Hi ${u.name ? u.name.split(' ')[0] : 'there'},</p>
 <p>Use this link to set your password for Report by Gershon.AI. It works once and expires in 1 hour.</p>
