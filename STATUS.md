@@ -1,5 +1,5 @@
 # Report by Gershon.AI (report.gershoncrm.com) — status
-Last updated: 2026-12-01 · v2.0.0 · deploy: merge to `main` → Cloudflare Pages project `gershoncrm-report` (Git-connected, no build step)
+Last updated: 2026-12-01 · v2.1.0 · deploy: merge to `main` → Cloudflare Pages project `gershoncrm-report` (Git-connected, no build step)
 Designs: claude.ai/artifact/9MvGDRAUyRsedHcch5KtiL
 
 ## What it is
@@ -20,6 +20,8 @@ The older One-Pager Generator lives at /generator.html; campaign reports at POST
 - ✅ v2.0.0 (2026-12-01): sign-in + password links, dashboard (month picker, KPIs, per-platform ✅/❌, mark received with link),
   client page (reports, recipients), settings (AI provider/model/key encrypted, test key, prompt, send mode,
   reports per client, people). Tests: `node --test tests/*.mjs` (13 pass). Local `wrangler pages dev` checks + Playwright desktop/phone.
+
+- ✅ v2.1.0 (2026-12-02): GitHub workflows authenticate with GitHub's OIDC token (no secret in GitHub). POST /api/relay-email lets E2's weekly workflow send its internal email through this app's Resend key (E2 needs no Resend key). Subjects follow the 2026-12-01 standard. Workflow now active at .github/workflows/campaign-reports.yml. Cloudflare variables switched from Text to Secret. Tests 15/15.
 
 ## ❌ Open (next steps)
 - ❌ Platform monthly-report endpoints (Social, Radar, Linalysis, NexaShare, Pulse, Talking Points) so reports arrive by themselves on the 1st; today they are added by link.

@@ -3,7 +3,7 @@
 //
 // Builds the internal campaign report from Streak and emails it with Resend.
 // Called on schedule by .github/workflows/campaign-reports.yml.
-// Auth: header "Authorization: Bearer <REPORT_CRON_SECRET>".
+// Auth: GitHub Actions OIDC token from gershonconsulting/report (main), or "Authorization: Bearer <REPORT_CRON_SECRET>".
 // Env (Cloudflare Pages secrets): REPORT_CRON_SECRET, STREAK_API_KEY, RESEND_API_KEY.
 // Optional: REPORT_TO (comma list, must be @gershonconsulting.com).
 // dry=1 returns the HTML instead of sending.
@@ -11,6 +11,7 @@ import {
   DAILY_CODES, WEEKLY_CODES, DEFAULT_TO, SENDERS, computeDaily, computeWeekly, dailySubject, weeklySubject,
   renderDaily, renderDailyText, renderWeekly, renderWeeklyText, internalRecipients, lastWeek, nyDate,
 } from '../_lib/campaigns.js';
+import { verifyGithubOidc, bearer } from '../_lib/oidc.js';
 import { streakClient, loadCampaignBoxes } from '../_lib/streak.js';
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -37,9 +38,12 @@ export async function buildReport(kind, date, get) {
 
 export async function onRequest({ request, env }) {
   if (request.method !== 'POST') return json({ ok: false, error: 'POST only' }, 405);
-  if (!env.REPORT_CRON_SECRET) return json({ ok: false, error: 'not configured: REPORT_CRON_SECRET missing' }, 503);
-  const token = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!safeEqual(token, env.REPORT_CRON_SECRET)) return json({ ok: false, error: 'unauthorized' }, 401);
+  const token = bearer(request);
+  let authed = !!env.REPORT_CRON_SECRET && safeEqual(token, env.REPORT_CRON_SECRET);
+  if (!authed && token.split('.').length === 3) {
+    try { await verifyGithubOidc(token, ['gershonconsulting/report']); authed = true; } catch (e) { console.warn('[campaign-report] oidc', e.message); }
+  }
+  if (!authed) return json({ ok: false, error: 'unauthorized' }, 401);
   if (!env.STREAK_API_KEY) return json({ ok: false, error: 'not configured: STREAK_API_KEY missing' }, 503);
 
   const url = new URL(request.url);

@@ -1,10 +1,10 @@
 // Every page and API of Report by Gershon.AI needs a signed-in user, except the sign-in pages,
-// the health check, and the campaign-report endpoint (protected by its own bearer secret).
+// the health check, and the campaign-report and relay-email endpoints (protected by GitHub OIDC / their own bearer secret).
 import { currentUser, json } from './_lib/auth.js';
 
 const PUBLIC = [
   /^\/login(\.html)?$/, /^\/set-password(\.html)?$/, /^\/assets\//,
-  /^\/api\/auth\/(login|forgot|set-password|logout)$/, /^\/api\/health$/, /^\/api\/campaign-report$/,
+  /^\/api\/auth\/(login|forgot|set-password|logout)$/, /^\/api\/health$/, /^\/api\/campaign-report$/, /^\/api\/relay-email$/,
 ];
 
 export async function onRequest(ctx) {

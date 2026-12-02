@@ -222,13 +222,14 @@ const wrap = (inner) => `<!DOCTYPE html><html><body bgcolor="#ffffff" style="mar
 const errLine = (c) => `<p style="${F};color:${RED};font-size:13px">${KO} ${esc(c.code)}: Streak not reachable (${esc(c.error)}). Numbers for this campaign are missing, not zero.</p>`;
 const SOURCE_NOTE = 'Source: Streak boxes (created date, stage, last email sent/received, "Bounced" comments written by the campaign tasks). Follow-ups = older boxes with an email sent in the period (one per company). Replies include auto-replies Streak attached to the thread.';
 
+// Subject standard (2026-12-01): TOOL by Gershon.AI - CLIENT - What - Major elements (" · " between items, "⚠ " first on problems).
 export function dailySubject(r) {
-  const mark = r.allOnTarget ? '✅' : '❌';
   const per = r.campaigns.map((c) => `${c.code} ${c.error ? '?' : c.newCompanies}/${c.target}`).join(' · ');
-  return `${mark} [08+41] Campaign daily stats ${shortDate(r.day)}: ${per}, ${r.totals.intros} intros, ${r.totals.followUps} follow-ups, ${r.totals.replies} replies`;
+  const warn = r.allOnTarget ? '' : '⚠ ';
+  return `Campaigns by Gershon.AI - Gershon Consulting - Campaign daily stats ${shortDate(r.day)} - ${warn}${per} · ${r.totals.intros} intros · ${r.totals.followUps} follow-ups · ${r.totals.replies} replies`;
 }
 export function weeklySubject(r) {
-  return `[36+38] Outreach weekly — ${shortDate(r.start)}–${shortDate(r.end)}, ${r.end.slice(0, 4)}: ${r.totals.newCompanies} companies, ${r.totals.replies} replies, ${r.totals.meetings} meetings`;
+  return `Campaigns by Gershon.AI - Gershon Consulting - Outreach weekly ${shortDate(r.start)}–${shortDate(r.end)}, ${r.end.slice(0, 4)} - ${r.totals.newCompanies} companies · ${r.totals.replies} replies · ${r.totals.meetings} meetings`;
 }
 
 function hotLeads(campaigns) {

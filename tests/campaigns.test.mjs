@@ -70,9 +70,9 @@ test('weekly: per-day target, meetings, totals, % of target', () => {
 
 test('subjects keep task numbers', () => {
   const d = C.computeDaily({ CC01: { boxes: [] }, CC02: { boxes: [] }, CC03: { boxes: [] } }, '2026-11-23');
-  assert.match(C.dailySubject(d), /^❌ \[08\+41\] Campaign daily stats Nov 23: CC01 0\/10 · CC02 0\/10 · CC03 0\/10/);
+  assert.match(C.dailySubject(d), /^Campaigns by Gershon\.AI - Gershon Consulting - Campaign daily stats Nov 23 - ⚠ CC01 0\/10 · CC02 0\/10 · CC03 0\/10/);
   const w = C.computeWeekly({}, '2026-11-16', '2026-11-22');
-  assert.match(C.weeklySubject(w), /^\[36\+38\] Outreach weekly — Nov 16–Nov 22, 2026: 0 companies/);
+  assert.match(C.weeklySubject(w), /^Campaigns by Gershon\.AI - Gershon Consulting - Outreach weekly Nov 16–Nov 22, 2026 - 0 companies/);
 });
 
 test('rendering: escapes names, shows task footer, marks unreachable source in red', () => {
@@ -134,7 +134,7 @@ test('loadCampaignBoxes + buildReport with a fake Streak', async () => {
   assert.equal(load.commentsChecked, 2);
   const rep = await buildReport('daily', day, get);
   assert.equal(rep.idem, 'campaign-daily-stats-2026-11-23');
-  assert.match(rep.subject, /CC01 1\/10 · CC02 0\/10 · CC03 1\/10, 1 intros/);
+  assert.match(rep.subject, /CC01 1\/10 · CC02 0\/10 · CC03 1\/10 · 1 intros/);
   const wk = await buildReport('weekly', day, get);
   assert.equal(wk.idem, 'campaign-weekly-2026-11-16');
   assert.match(wk.r.campaigns.find((c) => c.code === 'CC09').error, /Streak 404/);
