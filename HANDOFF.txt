@@ -3,6 +3,12 @@ Date: 2026-11-16 (nightly)
 Read the MASTER HANDOFF first: github.com/gershonconsulting/memory -> HANDOFF.txt
 Rules: Olivier uses no terminal/CLI; Claude executes; end replies with a green check + link (ready) or a red cross + 3 options.
 
+2026-12-02 v2.0.0 PR #11 — HELD, NOT MERGED (Olivier approved; blocked on secrets)
+❌ Every page goes behind sign-in and the first password only comes by email (RESEND_API_KEY); the AI key needs REPORT_CRON_SECRET.
+   No evidence these are set in Production (no campaign-report email ever sent by this app; last log says still waiting).
+   Charles: Cloudflare → Pages gershoncrm-report → Settings → Variables and Secrets (Production): REPORT_CRON_SECRET, RESEND_API_KEY, STREAK_API_KEY.
+   Then Claude merges #11 (tests 13/13 pass, D1 report-db schema already applied, branch up to date).
+
 WHAT IT IS
 Static site (index.html + app.js, Cloudflare Pages) with GET /api/health (functions/api/health.js).
 v1.1.0 = One-Pager Generator (from PR #1) rebuilt on current main, brand red. Replaces PR #1.
