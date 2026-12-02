@@ -3,6 +3,9 @@ Date: 2026-11-16 (nightly)
 Read the MASTER HANDOFF first: github.com/gershonconsulting/memory -> HANDOFF.txt
 Rules: Olivier uses no terminal/CLI; Claude executes; end replies with a green check + link (ready) or a red cross + 3 options.
 
+2026-12-01 v2.0.0 REPORT HUB (see STATUS.md for full state)
+✅ Sign-in (email+password, link by email), dashboard per client/platform with ✅/❌, client page, settings with encrypted AI key. D1 report-db; read-only TP_DB + CRM_KV.
+❌ Platform report endpoints, AI summary + client email, executive one-pager, end-of-campaign document.
 2026-12-02 v2.0.0 PR #11 — HELD, NOT MERGED (Olivier approved; blocked on secrets)
 ❌ Every page goes behind sign-in and the first password only comes by email (RESEND_API_KEY); the AI key needs REPORT_CRON_SECRET.
    No evidence these are set in Production (no campaign-report email ever sent by this app; last log says still waiting).

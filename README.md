@@ -1,4 +1,9 @@
-# report.gershoncrm.com — One-Pager Generator
+# Report by Gershon.AI (report.gershoncrm.com)
+
+v2.0.0: monthly report hub behind a sign-in (dashboard, client pages, AI & sources settings). See STATUS.md.
+The One-Pager Generator below now lives at `/generator.html`.
+
+## One-Pager Generator
 
 Static, browser-only generator that turns a month of LinkedIn campaign exports
 (Sales Navigator campaign report, Cloud Campaign / SNC social report, written
@@ -10,7 +15,7 @@ Replaces the old v0.1 "Launching soon" page. Current version: 1.1.0 (see /api/he
 
 ## Files
 
-- `index.html` - page, styles (inline, on purpose: "Download HTML" re-embeds them)
+- `generator.html` - generator page, styles (inline, on purpose: "Download HTML" re-embeds them)
 - `app.js` - PDF reading, parsers, analysis, conclusions, report renderer
 - `_headers` - security headers (unchanged)
 
