@@ -3,6 +3,13 @@ Date: 2026-11-16 (nightly)
 Read the MASTER HANDOFF first: github.com/gershonconsulting/memory -> HANDOFF.txt
 Rules: Olivier uses no terminal/CLI; Claude executes; end replies with a green check + link (ready) or a red cross + 3 options.
 
+2026-12-02 NIGHTLY v2.2.0 DAILY DIGEST (credit independence: tasks #40 + #28 move into this app)
+✅ POST /api/digest?mode=evening|morning: email to olivier@gershonconsulting.com (DIGEST_TO to change, internal only) with PRs merged in the last 24h across gershonconsulting (repo, title, link, live app URL), PRs waiting for Olivier's OK (title HELD or held/needs-ok label; ⚠ after 48h, numbered for "OK 1, 3"), and up/down + version of 9 live apps.
+✅ Subject standard: "Claude by Gershon.AI - Gershon Consulting - What to test Dec 2 - N merged · H waiting" / "Morning summary Dec 3 - ..."; problems first with "⚠ ". Footer Task #40 / Task #28. Resend idempotency key digest-<mode>-<NY day> (never twice a day).
+✅ Auth same as /api/campaign-report (GitHub OIDC from report@main or REPORT_CRON_SECRET). dry=1 (HTML) / dry=json. Tests 23/23; wrangler pages functions build OK; local dry run against live GitHub + apps OK.
+❌ Schedule not active yet: the GitHub connector cannot write workflow files. Charles/Ariel: copy ops/daily-digest.yml to .github/workflows/daily-digest.yml (GitHub web, Add file). Then Claude runs it once with dry=1, then once for real, checks the email, and only then switches off scheduled tasks #40 and #28.
+❌ Only PUBLIC repos are listed (GitHub search API without token; private: expenses, tools, events-gershon-ai, website...). Optional: Charles adds a read-only GITHUB_TOKEN secret on Cloudflare Pages gershoncrm-report.
+
 2026-12-01 v2.0.0 REPORT HUB (see STATUS.md for full state)
 ✅ Sign-in (email+password, link by email), dashboard per client/platform with ✅/❌, client page, settings with encrypted AI key. D1 report-db; read-only TP_DB + CRM_KV.
 ❌ Platform report endpoints, AI summary + client email, executive one-pager, end-of-campaign document.

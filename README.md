@@ -1,6 +1,6 @@
 # Report by Gershon.AI (report.gershoncrm.com)
 
-v2.0.0: monthly report hub behind a sign-in (dashboard, client pages, AI & sources settings). See STATUS.md.
+v2.2.0: monthly report hub behind a sign-in (dashboard, client pages, AI & sources settings). See STATUS.md.
 The One-Pager Generator below now lives at `/generator.html`.
 
 ## One-Pager Generator
@@ -57,3 +57,16 @@ reports from Streak and emails them to report@gershonconsulting.com via Resend
 - Auth: `Authorization: Bearer <REPORT_CRON_SECRET>`; `&dry=1` returns the HTML without sending; `&date=YYYY-MM-DD` re-runs a day
 - Secrets: Cloudflare Pages project `gershoncrm-report` → `REPORT_CRON_SECRET`, `STREAK_API_KEY`, `RESEND_API_KEY`; GitHub repo secret `REPORT_CRON_SECRET` (same value)
 - Tests: `node --test tests/*.mjs`
+
+## Daily digest (v2.2.0)
+
+`POST /api/digest?mode=evening|morning` emails Olivier (olivier@gershonconsulting.com, or `DIGEST_TO`,
+internal only) the PRs merged in the last 24h across gershonconsulting with the live app link, the PRs
+waiting for his OK (⚠ after 48h) and the up/down + version of each live app. Replaces Claude scheduled
+tasks #40 (evening "What to test") and #28 (morning summary).
+
+- Logic + layout: `functions/_lib/digest.js`; subject helper `functions/_lib/ga-subject.js` (copy of radar's)
+- Auth: same as campaign reports (GitHub OIDC from this repo's main, or `Bearer <REPORT_CRON_SECRET>`)
+- `&dry=1` returns the HTML, `&dry=json` the data, without sending; Resend idempotency key `digest-<mode>-<day>`
+- Schedule: `ops/daily-digest.yml` (to be copied into `.github/workflows/`), Mon-Fri 22:47 and 11:43 UTC
+- Optional `GITHUB_TOKEN` (read-only) adds private repos; without it the public GitHub search API is used
