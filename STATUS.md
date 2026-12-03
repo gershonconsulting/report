@@ -1,5 +1,5 @@
 # Report by Gershon.AI (report.gershoncrm.com) — status
-Last updated: 2026-12-01 · v2.1.0 · deploy: merge to `main` → Cloudflare Pages project `gershoncrm-report` (Git-connected, no build step)
+Last updated: 2026-12-02 · v2.2.0 · deploy: merge to `main` → Cloudflare Pages project `gershoncrm-report` (Git-connected, no build step)
 Designs: claude.ai/artifact/9MvGDRAUyRsedHcch5KtiL
 
 ## What it is
@@ -22,8 +22,11 @@ The older One-Pager Generator lives at /generator.html; campaign reports at POST
   reports per client, people). Tests: `node --test tests/*.mjs` (13 pass). Local `wrangler pages dev` checks + Playwright desktop/phone.
 
 - ✅ v2.1.0 (2026-12-02): GitHub workflows authenticate with GitHub's OIDC token (no secret in GitHub). POST /api/relay-email lets E2's weekly workflow send its internal email through this app's Resend key (E2 needs no Resend key). Subjects follow the 2026-12-01 standard. Workflow now active at .github/workflows/campaign-reports.yml. Cloudflare variables switched from Text to Secret. Tests 15/15.
+- ✅ v2.2.0 (2026-12-02): POST /api/digest?mode=evening|morning — daily digest to Olivier (replaces Claude tasks #40 + #28): PRs merged 24h + live URL, PRs waiting for OK (⚠ >48h), app health. Tests 23/23.
 
 ## ❌ Open (next steps)
+- ❌ Digest schedule: copy ops/daily-digest.yml to .github/workflows/ (connector cannot write workflows), dry run, one real email, then switch off tasks #40 and #28.
+- ❌ Digest lists public repos only until a read-only GITHUB_TOKEN secret is set on Cloudflare.
 - ❌ Platform monthly-report endpoints (Social, Radar, Linalysis, NexaShare, Pulse, Talking Points) so reports arrive by themselves on the 1st; today they are added by link.
 - ❌ AI summary per client + the one email to recipients (after Olivier's OK; sender + subject standard) + Gershon copy.
 - ❌ Executive one-pager per client/month; End-of-campaign master document (designs on the canvas).
