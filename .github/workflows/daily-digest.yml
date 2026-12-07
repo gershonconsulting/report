@@ -1,0 +1,37 @@
+# Daily digest to Olivier (replaces Claude scheduled tasks #40 evening "what to test" and #28 morning summary).
+# Cloudflare Pages cannot run a cron, so GitHub Actions calls the app's endpoint.
+# No secret needed: the call is signed with GitHub's own OIDC token (repo + main branch checked by the app).
+name: daily-digest
+on:
+  schedule:
+    - cron: '47 22 * * 1-5'   # evening "What to test", 5:47 PM ET (EST) — task #40
+    - cron: '43 11 * * 1-5'   # "Morning summary", 6:43 AM ET (EST) — task #28
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: evening or morning
+        required: true
+        default: evening
+      dry:
+        description: "1 = build only, do not send"
+        required: false
+        default: "1"
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call report.gershoncrm.com/api/digest
+        env:
+          MODE: ${{ github.event.inputs.mode || (github.event.schedule == '43 11 * * 1-5' && 'morning' || 'evening') }}
+          DRY: ${{ github.event.inputs.dry }}
+        run: |
+          tok=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://report.gershoncrm.com" | jq -r .value)
+          test -n "$tok" -a "$tok" != null || { echo "no OIDC token"; exit 1; }
+          url="https://report.gershoncrm.com/api/digest?mode=${MODE}"
+          [ "$DRY" = "1" ] && url="${url}&dry=json"
+          code=$(curl -sS -o out.txt -w '%{http_code}' -X POST -A "gershon-report-digest" -H "Authorization: Bearer ${tok}" "$url")
+          head -c 3000 out.txt; echo
+          test "$code" = "200"
