@@ -7,10 +7,11 @@
 // Env (Cloudflare Pages secrets): REPORT_CRON_SECRET, STREAK_API_KEY, RESEND_API_KEY.
 // Optional: REPORT_TO (comma list, must be @gershonconsulting.com).
 // Daily stats are skipped when the reported day (America/New_York) is a Saturday or Sunday ({ok:true,sent:false,skipped:'weekend'}); weekend=1 overrides.
+// Without &date, the daily report covers reportDay(now): today from 5 PM New York, otherwise yesterday (late scheduled run).
 // dry=1 returns the HTML instead of sending.
 import {
   DAILY_CODES, WEEKLY_CODES, DEFAULT_TO, SENDERS, computeDaily, computeWeekly, dailySubject, weeklySubject,
-  renderDaily, renderDailyText, renderWeekly, renderWeeklyText, internalRecipients, lastWeek, nyDate, weekday,
+  renderDaily, renderDailyText, renderWeekly, renderWeeklyText, internalRecipients, lastWeek, nyDate, weekday, reportDay,
 } from '../_lib/campaigns.js';
 import { verifyGithubOidc, bearer } from '../_lib/oidc.js';
 import { streakClient, loadCampaignBoxes } from '../_lib/streak.js';
@@ -26,7 +27,7 @@ function safeEqual(a, b) {
 }
 
 export async function buildReport(kind, date, get) {
-  const today = date || nyDate(Date.now());
+  const today = date || (kind === 'daily' ? reportDay(Date.now()) : nyDate(Date.now()));
   if (kind === 'daily') {
     const load = await loadCampaignBoxes(get, DAILY_CODES, { start: today, end: today });
     const r = computeDaily(load.byCampaign, today);
@@ -54,8 +55,8 @@ export async function onRequest({ request, env }) {
   const date = url.searchParams.get('date');
   if (date && !/^\d{4}-\d\d-\d\d$/.test(date)) return json({ ok: false, error: 'date must be YYYY-MM-DD' }, 400);
   const dry = url.searchParams.get('dry') === '1';
-  if (kind === 'daily' && url.searchParams.get('weekend') !== '1' && isWeekend(date || nyDate(Date.now()))) {
-    return json({ ok: true, sent: false, skipped: 'weekend', day: date || nyDate(Date.now()) });
+  if (kind === 'daily' && url.searchParams.get('weekend') !== '1' && isWeekend(date || reportDay(Date.now()))) {
+    return json({ ok: true, sent: false, skipped: 'weekend', day: date || reportDay(Date.now()) });
   }
 
   const rep = await buildReport(kind, date, streakClient(env.STREAK_API_KEY));

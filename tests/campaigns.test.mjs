@@ -63,9 +63,9 @@ test('weekly: per-day target, meetings, totals, % of target', () => {
   assert.equal(cc01.meetings, 1);
   assert.equal(cc01.replies, 1);
   assert.equal(cc01.toDate.companies, 12);
-  assert.equal(r.totals.target, 210);           // CC09 has no target
-  assert.equal(r.pctOfTarget, 5);
-  assert.equal(r.campaigns[3].weekTarget, 0);
+  assert.equal(r.totals.target, 350);           // CC09 has no target
+  assert.equal(r.pctOfTarget, 3);
+  assert.equal(r.campaigns[5].weekTarget, 0);
 });
 
 test('subjects keep task numbers', () => {
@@ -134,7 +134,7 @@ test('loadCampaignBoxes + buildReport with a fake Streak', async () => {
   assert.equal(load.commentsChecked, 2);
   const rep = await buildReport('daily', day, get);
   assert.equal(rep.idem, 'campaign-daily-stats-2026-11-23');
-  assert.match(rep.subject, /CC01 1\/10 · CC02 0\/10 · CC03 1\/10 · 1 intros/);
+  assert.match(rep.subject, /CC01 1\/10 · CC02 0\/10 · CC03 1\/10 · CC10 0\/10 · CC12 0\/10 · 1 intros/);
   const wk = await buildReport('weekly', day, get);
   assert.equal(wk.idem, 'campaign-weekly-2026-11-16');
   assert.match(wk.r.campaigns.find((c) => c.code === 'CC09').error, /Streak 404/);

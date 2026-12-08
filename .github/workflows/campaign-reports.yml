@@ -4,7 +4,7 @@
 name: campaign-reports
 on:
   schedule:
-    - cron: '47 16 * * *'   # daily stats, 11:47 ET (EST) — after tasks #34, #35, #08
+    - cron: '30 22 * * 1-5' # daily stats, 5:30 PM ET (EST), Mon-Fri — after every campaign task (#34, #35, #08, #48, #43, #73). A late start still reports the right day (reportDay).
     - cron: '41 12 * * 1'   # weekly report, Monday 7:41 ET (EST)
   workflow_dispatch:
     inputs:
