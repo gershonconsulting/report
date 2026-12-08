@@ -62,7 +62,10 @@ export async function loadCampaignBoxes(get, codes, window) {
       const cf = COUNTRY_FIELD[s.pipeline];
       const countries = cf ? dropdown(p.meta, cf) : {};
       for (const raw of p.boxes) {
-        if (!keys.has(String((raw.fields || {})[s.field] ?? ''))) continue;
+        const byOrigin = keys.has(String((raw.fields || {})[s.field] ?? ''));
+        // Notes fallback (campaigns with no Origin option yet): only for boxes whose Origin is empty.
+        const byNotes = !byOrigin && s.notes && !(raw.fields || {})[s.field] && new RegExp(s.notes).test(String(raw.notes || ''));
+        if (!byOrigin && !byNotes) continue;
         const b = normalizeBox(raw, { campaign: c.code, pipeline: s.pipeline, stages: p.stages, countries, countryField: cf, bounceDates: [] });
         boxes.push(b);
         if (window && needsComments(b, window.start, window.end)) toCheck.push(b);

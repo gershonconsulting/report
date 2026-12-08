@@ -26,7 +26,24 @@ test('a late scheduled run reports the day it was meant for', () => {
   assert.equal(reportDay(Date.parse('2026-12-09T02:36:00Z')), '2026-12-08'); // 4 h late, same NY evening
   assert.equal(reportDay(Date.parse('2026-12-12T14:00:00Z')), '2026-12-11'); // Friday's run arriving Saturday morning
 });
-test('daily report covers CC10 and CC12 too, each with a Streak source', () => {
-  assert.deepEqual(DAILY_CODES, ['CC01', 'CC02', 'CC03', 'CC10', 'CC12']);
+test('daily report covers every running campaign, each with a Streak source', () => {
+  assert.deepEqual(DAILY_CODES, ['CC01', 'CC02', 'CC03', 'CC10', 'CC12', 'H01', 'CC11']);
   for (const code of DAILY_CODES) assert.ok(CAMPAIGNS.find((c) => c.code === code).sources.length > 0);
+});
+
+import { loadCampaignBoxes } from '../functions/_lib/streak.js';
+test('CC12/CC11 boxes are found by their notes when Origin is empty; a box with another Origin is not', async () => {
+  const boxes = [
+    { boxKey: 'a', name: 'A', stageKey: '5001', creationTimestamp: Date.parse('2026-12-08T15:00:00Z'), fields: {}, notes: 'CC12 — Claude Campaign #12 (FDA Registration). x' },
+    { boxKey: 'b', name: 'B', stageKey: '5001', creationTimestamp: Date.parse('2026-12-08T15:00:00Z'), fields: { 1002: '9212' }, notes: 'CC12 mentioned, but this is a CC01 box' },
+    { boxKey: 'c', name: 'C', stageKey: '5002', creationTimestamp: Date.parse('2026-12-08T15:00:00Z'), fields: {}, notes: 'Replied to the teaser. CC11' },
+    { boxKey: 'd', name: 'D', stageKey: '5001', creationTimestamp: Date.parse('2026-12-08T15:00:00Z'), fields: { 1002: '9213' }, notes: '' },
+    { boxKey: 'e', name: 'E', stageKey: '5001', creationTimestamp: Date.parse('2026-12-08T15:00:00Z'), fields: {}, notes: 'nothing' },
+  ];
+  const get = async (path) => (path.endsWith('/boxes') ? boxes : { stages: { 5001: { name: '1. Contacted' }, 5002: { name: '2. Responded' } }, fields: [] });
+  const { byCampaign } = await loadCampaignBoxes(get, ['CC12', 'CC11', 'H01', 'CC01'], null);
+  assert.deepEqual(byCampaign.CC12.boxes.map((x) => x.key), ['a']);
+  assert.deepEqual(byCampaign.CC11.boxes.map((x) => x.key), ['c']);
+  assert.deepEqual(byCampaign.H01.boxes.map((x) => x.key), ['d']);
+  assert.deepEqual(byCampaign.CC01.boxes.map((x) => x.key), ['b']);
 });
