@@ -1,5 +1,5 @@
 # Report by Gershon.AI (report.gershoncrm.com) — status
-Last updated: 2026-12-08 · v2.2.2 · deploy: merge to `main` → Cloudflare Pages project `gershoncrm-report` (Git-connected, no build step)
+Last updated: 2026-12-08 · v2.2.3 · deploy: merge to `main` → Cloudflare Pages project `gershoncrm-report` (Git-connected, no build step)
 Designs: claude.ai/artifact/9MvGDRAUyRsedHcch5KtiL
 
 ## What it is
@@ -22,6 +22,7 @@ The older One-Pager Generator lives at /generator.html; campaign reports at POST
   reports per client, people). Tests: `node --test tests/*.mjs` (13 pass). Local `wrangler pages dev` checks + Playwright desktop/phone.
 
 - ✅ v2.1.0 (2026-12-02): GitHub workflows authenticate with GitHub's OIDC token (no secret in GitHub). POST /api/relay-email lets E2's weekly workflow send its internal email through this app's Resend key (E2 needs no Resend key). Subjects follow the 2026-12-01 standard. Workflow now active at .github/workflows/campaign-reports.yml. Cloudflare variables switched from Text to Secret. Tests 15/15.
+- ✅ v2.2.3 (2026-12-08): H01 and CC11 added to the daily + weekly campaign stats. H01 = GC Campaigns Origin 9213, boxes created by task #48 from 12-09 (campaign standard §10) — ❌ earlier H01 sends have no box, so follow-ups/replies on them are not counted. CC11 (weekly, no daily target) and CC12 are matched by box notes while Streak has no Origin option for them — ❌ CC11 shows only companies that replied (task #45 boxes repliers only).
 - ✅ v2.2.2 (2026-12-08): daily campaign stats — (1) a late scheduled run reports the day it was meant for (before 5 PM New York = yesterday; GitHub started runs 6-16 h late, so the 12-07 report came at 00:26 on 12-08 stamped "Dec 8" with 0 everywhere); (2) schedule moved to 5:30 PM ET Mon-Fri, after all campaign tasks; (3) CC10 and CC12 added to the daily + weekly lists. ❌ H01 (Harvey) and CC11 are not counted: their sends are not in Streak by Origin. ❌ CC12 counts only once an Origin option named "CC12" exists in GC Campaigns.
 - ✅ v2.2.1 (2026-12-07): no daily campaign stats on Saturday/Sunday (NY day); /api/campaign-report?kind=daily answers {ok:true,sent:false,skipped:'weekend'}; ?weekend=1 overrides. Weekly + digest unchanged.
 - ✅ v2.2.0 (2026-12-02): POST /api/digest?mode=evening|morning — daily digest to Olivier (replaces Claude tasks #40 + #28): PRs merged 24h + live URL, PRs waiting for OK (⚠ >48h), app health. Tests 23/23.

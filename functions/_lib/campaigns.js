@@ -41,17 +41,24 @@ export const CAMPAIGNS = [
     sources: [{ pipeline: 'gcCampaigns', field: '1002', option: '9211' }] },
   { code: 'CC10', name: 'Station F Future 40', task: '43', target: DAILY_TARGET,
     sources: [{ pipeline: 'gcCampaigns', field: '1002', option: '9214' }] },
-  // CC12: no fixed option key yet — matched by the Origin option NAMED "CC12" (the sentinel never matches a box).
+  // CC12 / CC11 have no Origin option in Streak yet: matched by the option NAMED like the code if it appears,
+  // else by the box notes the campaign tasks write (the 'name-only:' sentinel never matches a box).
   { code: 'CC12', name: 'FDA Registration', task: '73', target: DAILY_TARGET,
-    sources: [{ pipeline: 'gcCampaigns', field: '1002', option: 'name-only:CC12' }] },
+    sources: [{ pipeline: 'gcCampaigns', field: '1002', option: 'name-only:CC12', notes: '^\\s*CC12\\b' }] },
+  // H01: boxes are created by task #48 from 2026-12-09 (campaign standard §10); earlier H01 sends have no box.
+  { code: 'H01', name: 'Harvey', task: '48', target: DAILY_TARGET,
+    sources: [{ pipeline: 'gcCampaigns', field: '1002', option: '9213' }] },
+  // CC11 is weekly (no daily target); only companies boxed by task #45 (those that replied) are visible here.
+  { code: 'CC11', name: 'Business France delegations', task: '45', target: 0,
+    sources: [{ pipeline: 'gcCampaigns', field: '1002', option: 'name-only:CC11', notes: '\\bCC11\\b' }] },
   { code: 'CC09', name: 'European trade agencies', task: '38', target: 0,
     sources: [{ pipeline: 'gcPartners', field: '1002', option: '9080' }] },
 ];
 
-export const DAILY_CODES = ['CC01', 'CC02', 'CC03', 'CC10', 'CC12'];
+export const DAILY_CODES = ['CC01', 'CC02', 'CC03', 'CC10', 'CC12', 'H01', 'CC11'];
 // Campaigns that run but do not keep their sends in Streak by Origin, so this report cannot count them yet.
-export const NOT_COUNTED = 'H01 (Harvey) and CC11 (Business France)';
-export const WEEKLY_CODES = ['CC01', 'CC02', 'CC03', 'CC10', 'CC12', 'CC09'];
+export const NOTE = 'H01 is counted from Dec 9, 2026 (its companies are saved in Streak from that day). CC11 is weekly: only companies that replied are counted.';
+export const WEEKLY_CODES = ['CC01', 'CC02', 'CC03', 'CC10', 'CC12', 'H01', 'CC11', 'CC09'];
 
 export const SENDERS = {
   daily: 'GC Campaign Daily Stats <reports@gershon.ai>',
@@ -239,7 +246,7 @@ const SOURCE_NOTE = 'Source: Streak boxes (created date, stage, last email sent/
 
 // Subject standard (2026-12-01): TOOL by Gershon.AI - CLIENT - What - Major elements (" · " between items, "⚠ " first on problems).
 export function dailySubject(r) {
-  const per = r.campaigns.map((c) => `${c.code} ${c.error ? '?' : c.newCompanies}/${c.target}`).join(' · ');
+  const per = r.campaigns.map((c) => `${c.code} ${c.error ? '?' : c.newCompanies}${c.target ? `/${c.target}` : ''}`).join(' · ');
   const warn = r.allOnTarget ? '' : '⚠ ';
   return `Campaigns by Gershon.AI - Gershon Consulting - Campaign daily stats ${shortDate(r.day)} - ${warn}${per} · ${r.totals.intros} intros · ${r.totals.followUps} follow-ups · ${r.totals.replies} replies`;
 }
@@ -258,10 +265,10 @@ export function renderDaily(r) {
   const parts = [];
   parts.push(`<div style="${F};font-size:12px;color:${MUTED}">Campaigns ${r.campaigns.map((c) => esc(c.code)).join(', ')} · report.gershoncrm.com</div>`);
   parts.push(`<h1 style="${F};font-size:21px;margin:6px 0 2px">Campaign daily stats — ${esc(shortDate(r.day))}, ${r.day.slice(0, 4)}</h1>`);
-  parts.push(`<div style="${F};font-size:13px;color:${MUTED}">Objective: 10 new companies a day per campaign. Not counted here yet: ${NOT_COUNTED}.</div>`);
+  parts.push(`<div style="${F};font-size:13px;color:${MUTED}">Objective: 10 new companies a day per daily campaign. ${NOTE}</div>`);
   parts.push(`<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-top:12px"><tr>${th('')}${r.campaigns.map((c) => th(esc(c.code))).join('')}</tr>`);
   const row = (label, f) => `<tr>${td(`<b>${esc(label)}</b>`)}${r.campaigns.map((c) => td(c.error ? `<span style="color:${RED}">?</span>` : f(c))).join('')}</tr>`;
-  parts.push(row('New companies', (c) => `${c.newCompanies} of ${c.target} ${c.onTarget ? OK : KO}`));
+  parts.push(row('New companies', (c) => (c.target ? `${c.newCompanies} of ${c.target} ${c.onTarget ? OK : KO}` : `${c.newCompanies}`)));
   parts.push(row('Intros sent', (c) => c.intros));
   parts.push(row('LinkedIn only / not emailed', (c) => c.linkedinOnly));
   parts.push(row('Follow-ups sent', (c) => c.followUps));
