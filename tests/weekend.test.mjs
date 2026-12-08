@@ -17,3 +17,16 @@ test('daily report for Saturday/Sunday is skipped, nothing fetched', async () =>
     assert.deepEqual(await r.json(), { ok: true, sent: false, skipped: 'weekend', day: d });
   }
 });
+
+import { reportDay, DAILY_CODES, CAMPAIGNS } from '../functions/_lib/campaigns.js';
+test('a late scheduled run reports the day it was meant for', () => {
+  assert.equal(reportDay(Date.parse('2026-12-08T05:26:21Z')), '2026-12-07'); // the real 00:26 ET run of 12-08
+  assert.equal(reportDay(Date.parse('2026-12-04T09:00:17Z')), '2026-12-03'); // 04:00 ET
+  assert.equal(reportDay(Date.parse('2026-12-08T22:30:00Z')), '2026-12-08'); // on time, 5:30 PM ET
+  assert.equal(reportDay(Date.parse('2026-12-09T02:36:00Z')), '2026-12-08'); // 4 h late, same NY evening
+  assert.equal(reportDay(Date.parse('2026-12-12T14:00:00Z')), '2026-12-11'); // Friday's run arriving Saturday morning
+});
+test('daily report covers CC10 and CC12 too, each with a Streak source', () => {
+  assert.deepEqual(DAILY_CODES, ['CC01', 'CC02', 'CC03', 'CC10', 'CC12']);
+  for (const code of DAILY_CODES) assert.ok(CAMPAIGNS.find((c) => c.code === code).sources.length > 0);
+});

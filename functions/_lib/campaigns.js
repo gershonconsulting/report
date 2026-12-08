@@ -39,12 +39,19 @@ export const CAMPAIGNS = [
     sources: [{ pipeline: 'gcPipeline', field: '1003', option: '9226' }] },
   { code: 'CC03', name: 'SelectUSA alumni', task: '34', target: DAILY_TARGET,
     sources: [{ pipeline: 'gcCampaigns', field: '1002', option: '9211' }] },
+  { code: 'CC10', name: 'Station F Future 40', task: '43', target: DAILY_TARGET,
+    sources: [{ pipeline: 'gcCampaigns', field: '1002', option: '9214' }] },
+  // CC12: no fixed option key yet — matched by the Origin option NAMED "CC12" (the sentinel never matches a box).
+  { code: 'CC12', name: 'FDA Registration', task: '73', target: DAILY_TARGET,
+    sources: [{ pipeline: 'gcCampaigns', field: '1002', option: 'name-only:CC12' }] },
   { code: 'CC09', name: 'European trade agencies', task: '38', target: 0,
     sources: [{ pipeline: 'gcPartners', field: '1002', option: '9080' }] },
 ];
 
-export const DAILY_CODES = ['CC01', 'CC02', 'CC03'];
-export const WEEKLY_CODES = ['CC01', 'CC02', 'CC03', 'CC09'];
+export const DAILY_CODES = ['CC01', 'CC02', 'CC03', 'CC10', 'CC12'];
+// Campaigns that run but do not keep their sends in Streak by Origin, so this report cannot count them yet.
+export const NOT_COUNTED = 'H01 (Harvey) and CC11 (Business France)';
+export const WEEKLY_CODES = ['CC01', 'CC02', 'CC03', 'CC10', 'CC12', 'CC09'];
 
 export const SENDERS = {
   daily: 'GC Campaign Daily Stats <reports@gershon.ai>',
@@ -67,6 +74,14 @@ const fmtDay = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric',
 export function nyDate(ms) {
   if (ms === null || ms === undefined || ms === '' || Number.isNaN(Number(ms))) return null;
   return fmtDay.format(new Date(Number(ms)));
+}
+// The day a daily report covers. The report is scheduled for 5:30 PM New York, but GitHub starts
+// scheduled runs 6-16 hours late: a run that starts before 5 PM New York is yesterday's late run,
+// so it reports yesterday (2026-12-08: a run 12 h late stamped itself "Dec 8" at 00:26 and showed 0 everywhere).
+const fmtHour = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', hourCycle: 'h23' });
+export function reportDay(nowMs) {
+  const today = nyDate(nowMs);
+  return Number(fmtHour.format(new Date(Number(nowMs)))) < 17 ? addDays(today, -1) : today;
 }
 export function addDays(ymd, n) {
   const d = new Date(`${ymd}T12:00:00Z`);
@@ -241,9 +256,9 @@ function hotLeads(campaigns) {
 
 export function renderDaily(r) {
   const parts = [];
-  parts.push(`<div style="${F};font-size:12px;color:${MUTED}">Task #08 + #41 · Campaigns CC01, CC02, CC03 · report.gershoncrm.com</div>`);
+  parts.push(`<div style="${F};font-size:12px;color:${MUTED}">Campaigns ${r.campaigns.map((c) => esc(c.code)).join(', ')} · report.gershoncrm.com</div>`);
   parts.push(`<h1 style="${F};font-size:21px;margin:6px 0 2px">Campaign daily stats — ${esc(shortDate(r.day))}, ${r.day.slice(0, 4)}</h1>`);
-  parts.push(`<div style="${F};font-size:13px;color:${MUTED}">Objective: 10 new companies a day per campaign.</div>`);
+  parts.push(`<div style="${F};font-size:13px;color:${MUTED}">Objective: 10 new companies a day per campaign. Not counted here yet: ${NOT_COUNTED}.</div>`);
   parts.push(`<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-top:12px"><tr>${th('')}${r.campaigns.map((c) => th(esc(c.code))).join('')}</tr>`);
   const row = (label, f) => `<tr>${td(`<b>${esc(label)}</b>`)}${r.campaigns.map((c) => td(c.error ? `<span style="color:${RED}">?</span>` : f(c))).join('')}</tr>`;
   parts.push(row('New companies', (c) => `${c.newCompanies} of ${c.target} ${c.onTarget ? OK : KO}`));
@@ -256,10 +271,10 @@ export function renderDaily(r) {
   for (const c of r.campaigns) if (c.error) parts.push(errLine(c));
   parts.push(h2('Replies (hot leads)'));
   parts.push(hotLeads(r.campaigns));
-  parts.push(h2("Today's new companies"));
+  parts.push(h2('New companies of the day'));
   const rows = [];
   for (const c of r.campaigns) for (const b of c.lists.newBoxes) rows.push(`<tr>${td(esc(c.code))}${td(a(boxUrl(b.key), b.name))}${td(esc(b.country))}${td(esc(b.stage))}${td(emailed(b) ? 'intro sent' : 'LinkedIn only')}</tr>`);
-  parts.push(rows.length ? `<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>${th('Campaign')}${th('Company')}${th('Country')}${th('Stage')}${th('Email')}</tr>${rows.join('')}</table>` : `<p style="${F};font-size:13px;color:${RED}">${KO} No new company was added today. The campaign runs may not have happened.</p>`);
+  parts.push(rows.length ? `<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>${th('Campaign')}${th('Company')}${th('Country')}${th('Stage')}${th('Email')}</tr>${rows.join('')}</table>` : `<p style="${F};font-size:13px;color:${RED}">${KO} No new company was added on this day. The campaign runs may not have happened.</p>`);
   parts.push(`<p style="${F};font-size:12px;color:${MUTED};margin-top:20px">Pipelines: ${a(pipelineUrl('gcCampaigns'), 'GC Campaigns')} · ${a(pipelineUrl('gcPipeline'), 'GC Pipeline')}<br>${esc(SOURCE_NOTE)}<br>Task #08 + #41 · sent by report.gershoncrm.com</p>`);
   return wrap(parts.join(''));
 }
