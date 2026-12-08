@@ -1,19 +1,21 @@
 // functions/api/campaign-report.js
-// POST /api/campaign-report?kind=daily|weekly[&date=YYYY-MM-DD][&dry=1]
+// POST /api/campaign-report?kind=daily|weekly[&date=YYYY-MM-DD][&dry=1][&weekend=1]
 //
 // Builds the internal campaign report from Streak and emails it with Resend.
 // Called on schedule by .github/workflows/campaign-reports.yml.
 // Auth: GitHub Actions OIDC token from gershonconsulting/report (main), or "Authorization: Bearer <REPORT_CRON_SECRET>".
 // Env (Cloudflare Pages secrets): REPORT_CRON_SECRET, STREAK_API_KEY, RESEND_API_KEY.
 // Optional: REPORT_TO (comma list, must be @gershonconsulting.com).
+// Daily stats are skipped when the reported day (America/New_York) is a Saturday or Sunday ({ok:true,sent:false,skipped:'weekend'}); weekend=1 overrides.
 // dry=1 returns the HTML instead of sending.
 import {
   DAILY_CODES, WEEKLY_CODES, DEFAULT_TO, SENDERS, computeDaily, computeWeekly, dailySubject, weeklySubject,
-  renderDaily, renderDailyText, renderWeekly, renderWeeklyText, internalRecipients, lastWeek, nyDate,
+  renderDaily, renderDailyText, renderWeekly, renderWeeklyText, internalRecipients, lastWeek, nyDate, weekday,
 } from '../_lib/campaigns.js';
 import { verifyGithubOidc, bearer } from '../_lib/oidc.js';
 import { streakClient, loadCampaignBoxes } from '../_lib/streak.js';
 
+export const isWeekend = (ymd) => [0, 6].includes(weekday(ymd)); // Sat/Sun (America/New_York day)
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
 function safeEqual(a, b) {
@@ -52,6 +54,9 @@ export async function onRequest({ request, env }) {
   const date = url.searchParams.get('date');
   if (date && !/^\d{4}-\d\d-\d\d$/.test(date)) return json({ ok: false, error: 'date must be YYYY-MM-DD' }, 400);
   const dry = url.searchParams.get('dry') === '1';
+  if (kind === 'daily' && url.searchParams.get('weekend') !== '1' && isWeekend(date || nyDate(Date.now()))) {
+    return json({ ok: true, sent: false, skipped: 'weekend', day: date || nyDate(Date.now()) });
+  }
 
   const rep = await buildReport(kind, date, streakClient(env.STREAK_API_KEY));
   const meta = { kind, subject: rep.subject, idempotencyKey: rep.idem, commentsChecked: rep.load.commentsChecked, commentsSkipped: rep.load.commentsSkipped };

@@ -1,5 +1,5 @@
 # Report by Gershon.AI (report.gershoncrm.com) — status
-Last updated: 2026-12-07 · v2.2.0 · deploy: merge to `main` → Cloudflare Pages project `gershoncrm-report` (Git-connected, no build step)
+Last updated: 2026-12-07 · v2.2.1 · deploy: merge to `main` → Cloudflare Pages project `gershoncrm-report` (Git-connected, no build step)
 Designs: claude.ai/artifact/9MvGDRAUyRsedHcch5KtiL
 
 ## What it is
@@ -22,6 +22,7 @@ The older One-Pager Generator lives at /generator.html; campaign reports at POST
   reports per client, people). Tests: `node --test tests/*.mjs` (13 pass). Local `wrangler pages dev` checks + Playwright desktop/phone.
 
 - ✅ v2.1.0 (2026-12-02): GitHub workflows authenticate with GitHub's OIDC token (no secret in GitHub). POST /api/relay-email lets E2's weekly workflow send its internal email through this app's Resend key (E2 needs no Resend key). Subjects follow the 2026-12-01 standard. Workflow now active at .github/workflows/campaign-reports.yml. Cloudflare variables switched from Text to Secret. Tests 15/15.
+- ✅ v2.2.1 (2026-12-07): no daily campaign stats on Saturday/Sunday (NY day); /api/campaign-report?kind=daily answers {ok:true,sent:false,skipped:'weekend'}; ?weekend=1 overrides. Weekly + digest unchanged.
 - ✅ v2.2.0 (2026-12-02): POST /api/digest?mode=evening|morning — daily digest to Olivier (replaces Claude tasks #40 + #28): PRs merged 24h + live URL, PRs waiting for OK (⚠ >48h), app health. Tests 23/23.
 
 ## ❌ Open (next steps)
