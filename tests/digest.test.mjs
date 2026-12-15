@@ -81,3 +81,14 @@ test('endpoint: 405 on GET, 401 without auth, secret accepted', async () => {
   assert.equal(await isAuthorized(ok, env), true);
   assert.equal((await onRequest({ request: ok, env })).status, 400);
 });
+
+test('endpoint: DIGEST_CRON_KEY (Cloudflare cron) accepted; short or empty key never matches', async () => {
+  const key = 'k'.repeat(48);
+  const env = { DIGEST_CRON_KEY: key };
+  const req = (t) => new Request('https://x/api/digest?mode=nope', { method: 'POST', headers: { Authorization: 'Bearer ' + t } });
+  assert.equal(await isAuthorized(req(key), env), true);
+  assert.equal((await onRequest({ request: req(key), env })).status, 400);
+  assert.equal(await isAuthorized(req('k'.repeat(47)), env), false);
+  assert.equal(await isAuthorized(req('short'), { DIGEST_CRON_KEY: 'short' }), false);
+  assert.equal(await isAuthorized(new Request('https://x/api/digest', { method: 'POST' }), { DIGEST_CRON_KEY: '' }), false);
+});
