@@ -5,7 +5,9 @@
 // PRs waiting for his OK (⚠ after 48h), and up/down + version of each live app.
 // Replaces Claude scheduled tasks #40 (evening "what to test", ~6 PM ET) and #28 (morning summary, ~6:45 ET).
 // Auth: same as /api/campaign-report — GitHub Actions OIDC token from gershonconsulting/report (main),
-//       or "Authorization: Bearer <REPORT_CRON_SECRET>".
+//       or "Authorization: Bearer <REPORT_CRON_SECRET>", or "Bearer <DIGEST_CRON_KEY>" (the Cloudflare cron Worker
+//       gershon-social-cron calls this on time; GitHub scheduled runs started 6-21 h late or not at all in Dec 2026).
+//       DIGEST_CRON_KEY only opens this endpoint (unlike REPORT_CRON_SECRET it derives no encryption key).
 // Env: RESEND_API_KEY (send), optional GITHUB_TOKEN (read-only, adds private repos), optional DIGEST_TO
 //      (comma list, must be @gershonconsulting.com; default olivier@gershonconsulting.com).
 // dry=1 returns the HTML (subject in X-Report-Subject) without sending; dry=json returns JSON.
@@ -25,6 +27,7 @@ function safeEqual(a, b) {
 export async function isAuthorized(request, env, verify = verifyGithubOidc) {
   const token = bearer(request);
   if (env.REPORT_CRON_SECRET && safeEqual(token, env.REPORT_CRON_SECRET)) return true;
+  if (env.DIGEST_CRON_KEY && env.DIGEST_CRON_KEY.length >= 32 && safeEqual(token, env.DIGEST_CRON_KEY)) return true;
   if (token.split('.').length === 3) {
     try { await verify(token, ['gershonconsulting/report']); return true; } catch (e) { console.warn('[digest] oidc', e.message); }
   }
