@@ -19,7 +19,7 @@ test('gaSubject follows the standard', () => {
 test('evening subject: N merged · H waiting, no warning when all fine', () => {
   const gh = { merged: [pr({ repo: 'radar', title: 'Fix', merged: '2026-12-02T15:00:00Z' })], open: [pr({ repo: 'publish', title: 'HELD: new sender' }), pr({ repo: 'x', title: 'Ordinary' })] };
   const d = D.computeDigest('evening', now, gh, [up('Radar')]);
-  assert.equal(D.digestSubject(d), 'Claude by Gershon.AI - Gershon Consulting - What to test Dec 2 - 1 merged · 1 waiting');
+  assert.equal(D.digestSubject(d), 'Claude by Gershon.AI - Gershon Consulting - What to test Dec 2 - 1 merged · 1 waiting · 1 more open');
   assert.equal(D.idempotencyKey(d), 'digest-evening-2026-12-02');
   assert.equal(d.merged[0].live, 'https://radar.gershon.ai');
 });
@@ -91,4 +91,16 @@ test('endpoint: DIGEST_CRON_KEY (Cloudflare cron) accepted; short or empty key n
   assert.equal(await isAuthorized(req('k'.repeat(47)), env), false);
   assert.equal(await isAuthorized(req('short'), { DIGEST_CRON_KEY: 'short' }), false);
   assert.equal(await isAuthorized(new Request('https://x/api/digest', { method: 'POST' }), { DIGEST_CRON_KEY: '' }), false);
+});
+
+test('open PRs without HELD are listed too, numbered after the held ones; drafts and DO NOT MERGE are not', () => {
+  const open = [pr({ repo: 'social', title: 'Cron change', created: '2026-11-28T10:00:00Z' }), pr({ repo: 'radar', title: '[HELD - secrets] key', created: '2026-12-01T10:00:00Z' }),
+    { ...pr({ repo: 'campaign', title: 'Preview' }), draft: true }, pr({ repo: 'talkingpoints', title: '[DO NOT MERGE] engine test' })];
+  const d = D.computeDigest('evening', now, { merged: [pr({ repo: 'gershonAI', title: 'Chat', merged: '2026-12-02T15:00:00Z' })], open }, [up('Radar')]);
+  assert.deepEqual(d.held.map((h) => [h.n, h.repo]), [[1, 'radar']]);
+  assert.deepEqual(d.others.map((h) => [h.n, h.repo]), [[2, 'social']]);
+  assert.equal(d.merged[0].live, 'https://gershon.ai');
+  assert.match(D.renderDigest(d), /Also open, not merged yet \(1\)/);
+  assert.match(D.renderDigestText(d), /2\. ⚠ social: Cron change/);
+  assert.doesNotMatch(D.renderDigestText(d), /engine test|Preview/);
 });

@@ -25,10 +25,17 @@ export const APPS = [
   { repo: 'nexashare', name: 'NexaShare', url: 'https://nexashare.com', health: '/api/health' },
   { repo: 'report', name: 'Report', url: 'https://report.gershoncrm.com', health: '/api/health' },
 ];
-export const liveUrlFor = (repo) => (APPS.find((a) => a.repo.toLowerCase() === String(repo).toLowerCase()) || {}).url || null;
+// Live sites without a JSON health endpoint in APPS: only used for the "Test it here" link.
+export const LIVE_ONLY = { gershonai: 'https://gershon.ai', client: 'https://client.gershoncrm.com', task: 'https://task.gershon.ai', sales: 'https://sales.gershon.ai', campaign: 'https://campaign.gershon.ai', events: 'https://events.gershon.ai', linalysis: 'https://linalysis.net' };
+export const liveUrlFor = (repo) => {
+  const k = String(repo).toLowerCase();
+  return (APPS.find((a) => a.repo.toLowerCase() === k) || {}).url || LIVE_ONLY[k] || null;
+};
 
 // A PR waits for Olivier when its title says HELD or it carries a held / needs-OK label.
 export const isHeld = (pr) => /\bHELD\b/i.test(pr.title || '') || (pr.labels || []).some((l) => /held|needs[- ]?ok|awaiting|olivier/i.test(l.name || l));
+// Drafts and "do not merge" PRs are work in progress, not something to list.
+export const isParked = (pr) => !!pr.draft || /do not merge/i.test(pr.title || '');
 const repoOf = (pr) => String(pr.repository_url || '').split('/').pop() || '?';
 
 // ---------- fetchers (injected fetch for tests) ----------
@@ -72,14 +79,18 @@ export function computeDigest(mode, now, gh, health) {
   const day = nyDate(now);
   const merged = gh.merged.map((p) => ({ repo: repoOf(p), title: p.title, url: p.html_url, at: p.pull_request?.merged_at || p.closed_at, live: liveUrlFor(repoOf(p)) }))
     .sort((a, b) => String(a.repo).localeCompare(b.repo));
-  const held = gh.open.filter(isHeld).map((p) => {
+  const row = (p) => {
     const age = now - Date.parse(p.created_at);
     return { repo: repoOf(p), title: p.title, url: p.html_url, ageH: Math.floor(age / 3600_000), stale: age > HELD_AFTER_MS };
-  }).sort((a, b) => b.ageH - a.ageH);
-  held.forEach((h, i) => { h.n = i + 1; });
+  };
+  const oldest = (a, b) => b.ageH - a.ageH;
+  const held = gh.open.filter(isHeld).map(row).sort(oldest);
+  // Open, not marked HELD: still not merged, so listed too (numbers continue after the held ones).
+  const others = gh.open.filter((p) => !isHeld(p) && !isParked(p)).map(row).sort(oldest);
+  [...held, ...others].forEach((h, i) => { h.n = i + 1; });
   const down = health.filter((h) => !h.up);
   const stale = held.filter((h) => h.stale);
-  return { mode, day, merged, held, health, down, stale, githubError: gh.error, privateRepos: !!gh.private };
+  return { mode, day, merged, held, others, health, down, stale, githubError: gh.error, privateRepos: !!gh.private };
 }
 
 export function digestSubject(d) {
@@ -88,6 +99,7 @@ export function digestSubject(d) {
   if (d.stale.length) problems.push(`${d.stale.length} waiting >48h`);
   if (d.githubError) problems.push('GitHub not reachable');
   const els = [`${d.githubError ? '?' : d.merged.length} merged`, `${d.githubError ? '?' : d.held.length} waiting`];
+  if (!d.githubError && d.others.length) els.push(`${d.others.length} more open`);
   if (problems.length) els.unshift(`⚠ ${problems.join(' · ')}`);
   return gaSubject('Claude', 'Gershon Consulting', `${MODES[d.mode].what} ${shortDate(d.day)}`, els);
 }
@@ -118,10 +130,13 @@ export function renderDigest(d) {
     : p('Nothing merged in the last 24 hours.'));
 
   out.push(h2(`Waiting for your OK (${d.held.length})`));
-  out.push(d.held.length
-    ? table(['#', 'Repo', 'PR', 'Waiting'], d.held.map((h) => `<tr>${td(String(h.n))}${td(esc(h.repo))}${td(a(h.url, h.title))}${td(`${h.stale ? `${WARN} ` : ''}${Math.floor(h.ageH / 24)}d ${h.ageH % 24}h`)}</tr>`))
-      + p('Reply "OK 1, 3" or "all" to approve.')
-    : p('Nothing waiting for you.'));
+  const prTable = (rows) => table(['#', 'Repo', 'PR', 'Waiting'], rows.map((h) => `<tr>${td(String(h.n))}${td(esc(h.repo))}${td(a(h.url, h.title))}${td(`${h.stale ? `${WARN} ` : ''}${Math.floor(h.ageH / 24)}d ${h.ageH % 24}h`)}</tr>`));
+  out.push(d.held.length ? prTable(d.held) + p('Reply "OK 1, 3" or "all" to approve.') : p('Nothing marked as held.'));
+
+  if (d.others.length) {
+    out.push(h2(`Also open, not merged yet (${d.others.length})`));
+    out.push(prTable(d.others) + p('Not marked as held: either still being worked on or waiting for a decision.'));
+  }
 
   out.push(h2(`Apps (${d.health.length - d.down.length}/${d.health.length} up)`));
   out.push(table(['App', 'Status', 'Version'], d.health.map((h) => `<tr>${td(a(h.url, h.name))}${td(h.up ? `${OK} up` : `${KO} down${h.detail ? ` (${esc(h.detail)})` : ''}`)}${td(esc(h.version || '—'))}</tr>`)));
@@ -141,7 +156,11 @@ export function renderDigestText(d) {
   if (!d.merged.length) L.push('- nothing');
   L.push('', `Waiting for your OK (${d.held.length}):`);
   for (const h of d.held) L.push(`${h.n}. ${h.stale ? '⚠ ' : ''}${h.repo}: ${h.title} (${Math.floor(h.ageH / 24)}d ${h.ageH % 24}h) — ${h.url}`);
-  if (!d.held.length) L.push('- nothing');
+  if (!d.held.length) L.push('- nothing marked as held');
+  if (d.others.length) {
+    L.push('', `Also open, not merged yet (${d.others.length}):`);
+    for (const h of d.others) L.push(`${h.n}. ${h.stale ? '⚠ ' : ''}${h.repo}: ${h.title} (${Math.floor(h.ageH / 24)}d ${h.ageH % 24}h) — ${h.url}`);
+  }
   L.push('', `Apps (${d.health.length - d.down.length}/${d.health.length} up):`);
   for (const h of d.health) L.push(`- ${h.name}: ${h.up ? 'up' : `DOWN${h.detail ? ` (${h.detail})` : ''}`}${h.version ? ` · ${h.version}` : ''} — ${h.url}`);
   L.push('', `${m.task} · sent by report.gershoncrm.com (no Claude credits)`);
