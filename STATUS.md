@@ -29,7 +29,7 @@ The older One-Pager Generator lives at /generator.html; campaign reports at POST
 - ✅ v2.2.0 (2026-12-02): POST /api/digest?mode=evening|morning — daily digest to Olivier (replaces Claude tasks #40 + #28): PRs merged 24h + live URL, PRs waiting for OK (⚠ >48h), app health. Tests 23/23.
 
 ## ❌ Open (next steps)
-- ❌ Digest schedule: GitHub ran it 6-21 h late or not at all (Mon 12-14 morning ran Tue 08:55 UTC, Mon evening and Fri 12-12 never ran). v2.2.4: /api/digest also accepts Bearer DIGEST_CRON_KEY so Cloudflare Worker gershon-social-cron (deployed from gershonconsulting/social) calls it at 11:43 + 22:47 UTC Mon-Fri. Key is random, set by social's deploy-social-cron.yml on the Worker and on this Pages project. Waiting for Olivier's OK (new key). Then drop the GitHub schedule and switch off tasks #40 and #28.
+- ✅ Digest schedule moved to Cloudflare (12-15): Worker gershon-social-cron (gershonconsulting/social) calls /api/digest Mon-Fri 11:43 + 22:47 UTC with Bearer DIGEST_CRON_KEY (random, set on the Worker and this Pages project by social's deploy-social-cron.yml; dry run 200). GitHub `schedule:` dropped (Run button kept). ❌ Switch off Claude tasks #40 and #28 once the first Cloudflare sends arrive.
 - ❌ Digest lists public repos only until a read-only GITHUB_TOKEN secret is set on Cloudflare.
 - ❌ Platform monthly-report endpoints (Social, Radar, Linalysis, NexaShare, Pulse, Talking Points) so reports arrive by themselves on the 1st; today they are added by link.
 - ❌ AI summary per client + the one email to recipients (after Olivier's OK; sender + subject standard) + Gershon copy.

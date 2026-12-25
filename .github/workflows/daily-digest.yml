@@ -3,9 +3,9 @@
 # No secret needed: the call is signed with GitHub's own OIDC token (repo + main branch checked by the app).
 name: daily-digest
 on:
-  schedule:
-    - cron: '47 22 * * 1-5'   # evening "What to test", 5:47 PM ET (EST) — task #40
-    - cron: '43 11 * * 1-5'   # "Morning summary", 6:43 AM ET (EST) — task #28
+  # Timer moved to Cloudflare on 2026-12-15 (Worker gershon-social-cron in gershonconsulting/social sends
+  # Mon-Fri 11:43 morning + 22:47 evening UTC with DIGEST_CRON_KEY). GitHub's schedule ran 6-21 h late
+  # or not at all. Run button kept.
   workflow_dispatch:
     inputs:
       mode:
