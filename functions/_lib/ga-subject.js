@@ -10,6 +10,8 @@ const CLIENTS = [
   ['Valos', ['dmitri petratchenko', 'dmitri.petratchenko@valos.it', 'ogsazfvhru', 'mikhaela miliotti', 'brone lenkeviciute', 'valos.it', 'valosboston.com']],
   ['PhiTech', ['tunahan cakir', 'tcakir@gmail.com', 'ozge.guney@phitech.bio', 'phitech.bio']],
   ['Amphasys', ['markus bernasconi', 'markus.bernasconi@amphasys.com', 'amphasys.com']],
+  ['Kiwa Digital', ['kiwadigital.com']],
+  ['DUKE Analytics', ['duke-analytics.com']],
   ['Enzymicals AG', ['david liese', 'dr. david liese', 'david.liese@enzymicals.com', 'david.liese12@gmail.com', 'mdjbnvgzwj', 'enzymicals.com']],
   ['Urban Factory', ['thierry zeitoun']],
   ['Gershon Consulting', ['olivier attia', 'oattia@gmail.com', 'olivier@gershonconsulting.com', 'gershonconsulting.com']],

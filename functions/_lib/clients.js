@@ -20,17 +20,22 @@ export const PLATFORM_KEYS = PLATFORMS.map((p) => p.key);
 // Copy of client.gershon.ai CLIENT_REGISTRY (no, name, reportTo). Update when a client is added there.
 // `platforms` = default reports expected each month (from the client platform matrix, 2026-12-01);
 // editable per client in Settings (table client_platforms).
+// `startsOn` = first month listed; `endedOn` = last day (PhiTech: the day Olivier said it, no exact end date on file).
 export const CLIENTS = [
   { no: 175, name: 'Finance Montréal', reportTo: 'steve.gauthier@finance-montreal.com, noza.mutalova@finance-montreal.com', platforms: ['talkingpoints', 'manual'] },
   { no: 200, name: 'MAbSilico', reportTo: 'vincent.puard@mabsilico.com', platforms: ['radar', 'linalysis', 'nexashare', 'talkingpoints'] },
   { no: 212, name: 'Wallix', reportTo: 'ldescormiers@wallix.com', platforms: ['social'] },
   { no: 229, name: 'Altavia', reportTo: 'abougel@altavia.co, arouleau@altavia.co', platforms: ['radar', 'linalysis', 'nexashare', 'pulse', 'talkingpoints'] },
   { no: 233, name: 'Valos', reportTo: 'dmitri.petratchenko@valos.it', platforms: ['social', 'radar', 'linalysis', 'nexashare', 'pulse', 'talkingpoints'] },
-  { no: 245, name: 'PhiTech Bioinformatics', reportTo: 'tunahan.cakir@phitech.bio', platforms: ['social', 'linalysis', 'nexashare', 'pulse', 'talkingpoints'] },
+  { no: 245, name: 'PhiTech Bioinformatics', reportTo: 'tunahan.cakir@phitech.bio', platforms: ['social', 'linalysis', 'nexashare', 'pulse', 'talkingpoints'], endedOn: '2026-12-26' },
   { no: 246, name: 'Enzymicals AG', reportTo: 'david.liese@enzymicals.com', platforms: ['radar', 'linalysis', 'pulse', 'talkingpoints'], endedOn: '2026-12-01' },
-  { no: 247, name: 'Flying Secoya', reportTo: 'charles@flyingsecoya.io', platforms: ['social', 'linalysis', 'nexashare', 'pulse', 'talkingpoints'] },
+  { no: 247, name: 'Flying Secoya', reportTo: 'charles@flyingsecoya.io', platforms: ['social', 'linalysis', 'nexashare', 'pulse', 'talkingpoints'], endedOn: '2026-12-24' },
   { no: 248, name: 'Meteor Biotech', reportTo: 'amos.lee@meteorbiotech.com', platforms: ['radar', 'linalysis', 'nexashare', 'pulse', 'talkingpoints'] },
   { no: 250, name: 'Amphasys', reportTo: 'markus.bernasconi@amphasys.com', platforms: ['linalysis', 'nexashare', 'pulse', 'talkingpoints'] },
+  // New clients: only the platforms where an account exists on 2026-12-27; add the others in Settings as they open.
+  // This repository is public, so their e-mails come from Talking Points and client.gershon.ai Settings.
+  { no: 251, name: 'Kiwa Digital', reportTo: '', platforms: ['radar', 'nexashare', 'talkingpoints'], startsOn: '2027-01-01' },
+  { no: 252, name: 'DUKE Analytics', reportTo: '', platforms: ['radar'], startsOn: '2027-01-01' },
 ];
 
 export const emailsIn = (s) => [...new Set(String(Array.isArray(s) ? s.join(',') : s || '')
@@ -46,8 +51,8 @@ export function monthLabel(m) {
   return new Date(Date.UTC(y, mo - 1, 1)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
-// A client is listed for a month unless its campaign had ended by the start of the next month.
-export const activeIn = (c, month) => !c.endedOn || month < c.endedOn.slice(0, 7);
+// A client is listed from its first month, and until the month before the one its campaign ended in.
+export const activeIn = (c, month) => (!c.startsOn || month >= c.startsOn.slice(0, 7)) && (!c.endedOn || month < c.endedOn.slice(0, 7));
 
 export async function platformOverrides(env) {
   const rows = (await env.DB.prepare('SELECT client_no, platforms FROM client_platforms').all()).results || [];

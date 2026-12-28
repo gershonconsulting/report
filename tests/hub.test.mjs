@@ -31,6 +31,11 @@ test('months and active clients', () => {
   const enz = CLIENTS.find((c) => c.no === 246);
   assert.equal(activeIn(enz, '2026-11'), true);
   assert.equal(activeIn(enz, '2026-12'), false);
+  // PhiTech and Flying Secoya ended in December; Kiwa Digital and DUKE Analytics start in January.
+  const listed = (m) => CLIENTS.filter((c) => activeIn(c, m)).map((c) => c.no);
+  assert.deepEqual(listed('2026-11'), [175, 200, 212, 229, 233, 245, 246, 247, 248, 250]);
+  assert.deepEqual(listed('2026-12'), [175, 200, 212, 229, 233, 248, 250]);
+  assert.deepEqual(listed('2027-01'), [175, 200, 212, 229, 233, 248, 250, 251, 252]);
   assert.deepEqual(emailsIn('A@x.com, b@y.io;bad, a@x.com'), ['a@x.com', 'b@y.io']);
   assert.ok(CLIENTS.every((c) => c.no && c.name && c.platforms.length));
 });
