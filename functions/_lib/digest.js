@@ -13,6 +13,12 @@ export const MODES = {
 };
 export const HELD_AFTER_MS = 48 * 3600_000;
 
+// The digest goes out Monday to Friday only. Monday morning therefore looks back to Friday evening's send
+// (Fri 22:47 -> Mon 11:43 UTC = 61 h); with 24 h, everything merged from Friday evening to Sunday morning was never listed.
+const nyWeekday = (now) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short' }).format(now);
+export const lookbackHours = (mode, now) => (mode === 'morning' && nyWeekday(now) === 'Mon' ? 61 : 24);
+export const mergedLabel = (d) => (d.hours > 24 ? 'since Friday evening' : 'in the last 24h');
+
 // Live apps and the health endpoint confirmed to answer JSON (checked 2026-12-02).
 export const APPS = [
   { repo: 'radar', name: 'Radar', url: 'https://radar.gershon.ai', health: '/api/health' },
@@ -48,8 +54,8 @@ export async function searchPRs(q, { token, fetchFn = fetch } = {}) {
   return j.items || [];
 }
 
-export async function loadGithub(now, { token, fetchFn = fetch } = {}) {
-  const since = new Date(now - 24 * 3600_000).toISOString().replace(/\.\d+Z$/, 'Z');
+export async function loadGithub(now, { token, fetchFn = fetch, hours = 24 } = {}) {
+  const since = new Date(now - hours * 3600_000).toISOString().replace(/\.\d+Z$/, 'Z');
   const out = { merged: [], open: [], error: null, private: !!token };
   try {
     out.merged = await searchPRs(`org:${ORG} is:pr is:merged merged:>=${since}`, { token, fetchFn });
@@ -90,7 +96,7 @@ export function computeDigest(mode, now, gh, health) {
   [...held, ...others].forEach((h, i) => { h.n = i + 1; });
   const down = health.filter((h) => !h.up);
   const stale = held.filter((h) => h.stale);
-  return { mode, day, merged, held, others, health, down, stale, githubError: gh.error, privateRepos: !!gh.private };
+  return { mode, day, hours: lookbackHours(mode, now), merged, held, others, health, down, stale, githubError: gh.error, privateRepos: !!gh.private };
 }
 
 export function digestSubject(d) {
@@ -124,10 +130,10 @@ export function renderDigest(d) {
   out.push(`<h1 style="${F};font-size:21px;margin:6px 0 2px">${esc(m.what)} — ${esc(shortDate(d.day))}, ${d.day.slice(0, 4)}</h1>`);
   if (d.githubError) out.push(p(`${KO} GitHub not reachable (${esc(d.githubError)}). The PR lists below are missing, not empty.`, RED));
 
-  out.push(h2(`Merged in the last 24h (${d.merged.length}) — ready to test`));
+  out.push(h2(`Merged ${mergedLabel(d)} (${d.merged.length}) — ready to test`));
   out.push(d.merged.length
     ? table(['Repo', 'Change', 'Test it here'], d.merged.map((r) => `<tr>${td(esc(r.repo))}${td(a(r.url, r.title))}${td(r.live ? a(r.live, r.live.replace('https://', '')) : '—')}</tr>`))
-    : p('Nothing merged in the last 24 hours.'));
+    : p(`Nothing merged ${mergedLabel(d)}.`));
 
   out.push(h2(`Waiting for your OK (${d.held.length})`));
   const prTable = (rows) => table(['#', 'Repo', 'PR', 'Waiting'], rows.map((h) => `<tr>${td(String(h.n))}${td(esc(h.repo))}${td(a(h.url, h.title))}${td(`${h.stale ? `${WARN} ` : ''}${Math.floor(h.ageH / 24)}d ${h.ageH % 24}h`)}</tr>`));
@@ -151,7 +157,7 @@ export function renderDigestText(d) {
   const m = MODES[d.mode];
   const L = [`${m.what} — ${shortDate(d.day)}, ${d.day.slice(0, 4)}`, ''];
   if (d.githubError) L.push(`GitHub not reachable (${d.githubError}). PR lists missing, not empty.`, '');
-  L.push(`Merged in the last 24h (${d.merged.length}):`);
+  L.push(`Merged ${mergedLabel(d)} (${d.merged.length}):`);
   for (const r of d.merged) L.push(`- ${r.repo}: ${r.title} — ${r.url}${r.live ? ` — test: ${r.live}` : ''}`);
   if (!d.merged.length) L.push('- nothing');
   L.push('', `Waiting for your OK (${d.held.length}):`);
@@ -168,7 +174,7 @@ export function renderDigestText(d) {
 }
 
 export async function buildDigest(mode, { now = Date.now(), token, fetchFn = fetch, apps = APPS } = {}) {
-  const [gh, health] = await Promise.all([loadGithub(now, { token, fetchFn }), Promise.all(apps.map((a) => checkApp(a, { fetchFn })))]);
+  const [gh, health] = await Promise.all([loadGithub(now, { token, fetchFn, hours: lookbackHours(mode, now) }), Promise.all(apps.map((a) => checkApp(a, { fetchFn })))]);
   const d = computeDigest(mode, now, gh, health);
   return { d, subject: digestSubject(d), html: renderDigest(d), text: renderDigestText(d), idem: idempotencyKey(d) };
 }
