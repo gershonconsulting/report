@@ -27,12 +27,14 @@ export const APPS = [
   { repo: 'pulse', name: 'Pulse', url: 'https://pulse.gershoncrm.com', health: '/api/health' },
   { repo: 'talkingpoints', name: 'Talking Points', url: 'https://talkingpoints.gershon.ai', health: '/api/health' },
   { repo: 'gauge', name: 'Gauge', url: 'https://gauge.gershon.ai', health: '/api/health' },
-  { repo: 'finance', name: 'Finance', url: 'https://finance.gershoncrm.com', health: '/api/health' },
+  { repo: 'finance', name: 'Finance', url: 'https://finance.gershon.ai', health: '/api/health' },
   { repo: 'nexashare', name: 'NexaShare', url: 'https://nexashare.com', health: '/api/health' },
+  { repo: 'icp', name: 'ICP', url: 'https://icp.gershon.ai', health: '/api/health' },
+  { repo: 'socialtracking', name: 'Social Tracking', url: 'https://socialtracking.gershon.ai', health: '/api/ping' },
   { repo: 'report', name: 'Report', url: 'https://report.gershoncrm.com', health: '/api/health' },
 ];
 // Live sites without a JSON health endpoint in APPS: only used for the "Test it here" link.
-export const LIVE_ONLY = { gershonai: 'https://gershon.ai', client: 'https://client.gershoncrm.com', task: 'https://task.gershon.ai', sales: 'https://sales.gershon.ai', campaign: 'https://campaign.gershon.ai', events: 'https://events.gershon.ai', linalysis: 'https://linalysis.net' };
+export const LIVE_ONLY = { gershonai: 'https://gershon.ai', client: 'https://client.gershoncrm.com', task: 'https://task.gershon.ai', sales: 'https://sales.gershon.ai', campaign: 'https://campaign.gershon.ai', events: 'https://events.gershon.ai', linalysis: 'https://linalysis.net', company: 'https://company.gershoncrm.com' };
 export const liveUrlFor = (repo) => {
   const k = String(repo).toLowerCase();
   return (APPS.find((a) => a.repo.toLowerCase() === k) || {}).url || LIVE_ONLY[k] || null;
