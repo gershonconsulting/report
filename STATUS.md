@@ -1,5 +1,5 @@
 # Report by Gershon.AI (report.gershoncrm.com) — status
-Last updated: 2026-12-27 · v2.2.6 · deploy: merge to `main` → Cloudflare Pages project `gershoncrm-report` (Git-connected, no build step)
+Last updated: 2026-12-31 · v2.2.8 · deploy: merge to `main` → Cloudflare Pages project `gershoncrm-report` (Git-connected, no build step)
 Designs: claude.ai/artifact/9MvGDRAUyRsedHcch5KtiL
 
 ## What it is
@@ -22,6 +22,8 @@ The older One-Pager Generator lives at /generator.html; campaign reports at POST
   reports per client, people). Tests: `node --test tests/*.mjs` (13 pass). Local `wrangler pages dev` checks + Playwright desktop/phone.
 
 - ✅ v2.1.0 (2026-12-02): GitHub workflows authenticate with GitHub's OIDC token (no secret in GitHub). POST /api/relay-email lets E2's weekly workflow send its internal email through this app's Resend key (E2 needs no Resend key). Subjects follow the 2026-12-01 standard. Workflow now active at .github/workflows/campaign-reports.yml. Cloudflare variables switched from Text to Secret. Tests 15/15.
+- ✅ v2.2.8 (2026-12-30, PR #22): the digest gives a test link for Company, ICP and Social Tracking and checks 11 apps; Finance on finance.gershon.ai. Tests 33/33.
+- ✅ v2.2.7 (2026-12-29, PR #21): Monday morning's digest lists everything merged since Friday evening. ❌ First real one Mon Jan 4, 6:43 AM ET. Tests 32/32.
 - ✅ v2.2.6 (2026-12-27): #251 Kiwa Digital and #252 DUKE Analytics listed from January 2027 (`startsOn`); #245 PhiTech and #247 Flying Secoya no longer listed from December 2026 (`endedOn`). Tests 30/30.
 - ✅ v2.2.5 (2026-12-24): the digest also lists open PRs that are not marked HELD (section "Also open, not merged yet", subject "N more open"); on Dec 23 it said 1 waiting while other PRs were open. Drafts and DO NOT MERGE stay out. Test links added for gershon.ai, Client, Task, Sales, Campaign, Events, Linalysis. /api/health now reports the real version (it still said 2.2.3 after v2.2.4). Tests 30/30.
 - ✅ v2.2.3 (2026-12-08): H01 and CC11 added to the daily + weekly campaign stats. H01 = GC Campaigns Origin 9213, boxes created by task #48 from 12-09 (campaign standard §10) — ❌ earlier H01 sends have no box, so follow-ups/replies on them are not counted. CC11 (weekly, no daily target) and CC12 are matched by box notes while Streak has no Origin option for them — ❌ CC11 shows only companies that replied (task #45 boxes repliers only).
@@ -30,7 +32,7 @@ The older One-Pager Generator lives at /generator.html; campaign reports at POST
 - ✅ v2.2.0 (2026-12-02): POST /api/digest?mode=evening|morning — daily digest to Olivier (replaces Claude tasks #40 + #28): PRs merged 24h + live URL, PRs waiting for OK (⚠ >48h), app health. Tests 23/23.
 
 ## ❌ Open (next steps)
-- ✅ Digest schedule moved to Cloudflare (12-15): Worker gershon-social-cron (gershonconsulting/social) calls /api/digest Mon-Fri 11:43 + 22:47 UTC with Bearer DIGEST_CRON_KEY (random, set on the Worker and this Pages project by social's deploy-social-cron.yml; dry run 200). GitHub `schedule:` dropped (Run button kept). ❌ Switch off Claude tasks #40 and #28 once the first Cloudflare sends arrive.
+- ✅ Digest schedule moved to Cloudflare (12-15): Worker gershon-social-cron (gershonconsulting/social) calls /api/digest Mon-Fri 11:43 + 22:47 UTC with Bearer DIGEST_CRON_KEY (random, set on the Worker and this Pages project by social's deploy-social-cron.yml; dry run 200). GitHub `schedule:` dropped (Run button kept). ❌ The Cloudflare sends arrive on time, and Claude tasks #40 and #28 still run too: Olivier gets two emails morning and evening. Which pair to keep is his choice (asked 2026-12-31).
 - ❌ Digest lists public repos only until a read-only GITHUB_TOKEN secret is set on Cloudflare.
 - ❌ Platform monthly-report endpoints (Social, Radar, Linalysis, NexaShare, Pulse, Talking Points) so reports arrive by themselves on the 1st; today they are added by link.
 - ❌ AI summary per client + the one email to recipients (after Olivier's OK; sender + subject standard) + Gershon copy.
