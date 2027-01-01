@@ -1,4 +1,6 @@
 # Report by Gershon.AI (report.gershoncrm.com) — status
+
+- ✅ 2027-01-01 (Olivier: Campaign's dashboard display is "the norm for ALL dashboard of ALL our platform dashboards and summaries"): raised tiles, numbers that count up, dials next to percentages, bars that grow. Shared file ga-dash.js, copied unchanged from gershonconsulting/campaign docs/dashboard-standard. Display only, no figure changes. ❌ Not yet seen on the live site with real data.
 Last updated: 2026-12-31 · v2.2.8 · deploy: merge to `main` → Cloudflare Pages project `gershoncrm-report` (Git-connected, no build step)
 Designs: claude.ai/artifact/9MvGDRAUyRsedHcch5KtiL
 
